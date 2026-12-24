@@ -3,10 +3,6 @@ use lru::LruCache;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::hash::Hash;
 
-/// Approximate bytes attributable to a value, for metrics.
-///
-/// Scalars report their inline size, containers report allocated capacity
-/// plus the sum over elements: treat results as an upper bound.
 pub(crate) trait MemoryUsage {
     fn memory_usage(&self) -> usize;
 }
@@ -82,7 +78,9 @@ impl<V: MemoryUsage, S> MemoryUsage for HashSet<V, S> {
     }
 }
 
-impl<K: MemoryUsage + Hash + Eq, V: MemoryUsage + Eq> MemoryUsage for LruCache<K, V> {
+impl<K: MemoryUsage + Hash + Eq, V: MemoryUsage + Eq, S: std::hash::BuildHasher> MemoryUsage
+    for LruCache<K, V, S>
+{
     fn memory_usage(&self) -> usize {
         self.iter()
             .map(|(k, v)| k.memory_usage() + v.memory_usage())
@@ -117,8 +115,6 @@ mod tests {
             map.remove(&i);
         }
         assert!(map.is_empty());
-        // The allocation survives removals; capacity() may dip slightly
-        // due to tombstones but stays the same order of magnitude.
         assert!(map.capacity() * 2 >= capacity);
         let floor = map.capacity() * (std::mem::size_of::<(usize, usize)>() + 1);
         assert!(map.memory_usage() >= floor);
