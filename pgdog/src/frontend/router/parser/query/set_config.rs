@@ -7,7 +7,7 @@ impl QueryParser {
     /// Arguments we can't resolve leave it an ordinary query: it runs, but
     /// we don't learn what it changed.
     pub(super) fn set_config(
-        &mut self,
+        &self,
         fcall: &nodes::FuncCall,
         context: &QueryParserContext,
     ) -> Command {
