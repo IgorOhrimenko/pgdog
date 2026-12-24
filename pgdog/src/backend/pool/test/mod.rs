@@ -591,7 +591,7 @@ async fn test_move_conns_to() {
     assert_eq!(destination.lock().total(), 0);
     assert!(!destination.lock().online);
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     assert!(!source.lock().online);
     assert!(!destination.lock().online);
@@ -642,7 +642,7 @@ async fn test_move_conns_all_idle() {
 
     assert_eq!(source.lock().idle(), 3);
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     // All idle connections moved to destination.
     assert_eq!(source.lock().total(), 0);
@@ -683,7 +683,7 @@ async fn test_move_conns_all_checked_out() {
     assert_eq!(source.lock().checked_out(), 3);
     assert_eq!(source.lock().idle(), 0);
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     // All connections are in-flight, tracked as taken in destination.
     assert_eq!(source.lock().total(), 0);
@@ -734,7 +734,7 @@ async fn test_move_conns_destination_serves_after_launch() {
     drop(c1);
     sleep(Duration::from_millis(50)).await;
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
     assert_eq!(destination.lock().idle(), 1);
     assert!(!destination.lock().online);
 
@@ -1145,7 +1145,7 @@ async fn test_move_conns_to_propagates_pause_state() {
     assert!(source.lock().paused);
     assert!(!destination.lock().paused);
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     assert!(
         destination.lock().paused,
@@ -1168,7 +1168,7 @@ async fn test_move_conns_to_does_not_pause_destination_when_source_is_not_paused
     assert!(!source.lock().paused);
     assert!(!destination.lock().paused);
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     assert!(
         !destination.lock().paused,
@@ -1193,7 +1193,7 @@ fn test_move_conns_to_preserves_statistics() {
         guard.force_close = 7;
     }
 
-    source.move_conns_to(&destination).unwrap();
+    source.move_conns_to(&destination);
 
     let state = destination.state();
     assert_eq!(state.stats.counts.query_count, 42);
