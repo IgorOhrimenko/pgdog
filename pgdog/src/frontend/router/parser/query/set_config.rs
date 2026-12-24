@@ -38,7 +38,7 @@ fn parse_args(
 /// Value bound to `$number`; the inner Option is the SQL NULL.
 fn bound_text(params: Option<StatementParameters<'_>>, number: i32) -> Option<Option<String>> {
     let index = usize::try_from(number).ok()?.checked_sub(1)?;
-    let param = params?.parameter(index).ok()??;
+    let param = params?.parameter(index)?;
 
     if param.is_null() {
         Some(None)
@@ -49,7 +49,7 @@ fn bound_text(params: Option<StatementParameters<'_>>, number: i32) -> Option<Op
 
 fn bound_bool(params: Option<StatementParameters<'_>>, number: i32) -> Option<bool> {
     let index = usize::try_from(number).ok()?.checked_sub(1)?;
-    let param = params?.parameter(index).ok()??;
+    let param = params?.parameter(index)?;
 
     if param.is_null() {
         return None;
